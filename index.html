@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wielkie Regaty Drużyn HAL 2027 – Tablica Wyników</title>
+    <!-- Firebase SDK (darmowa baza danych na żywo) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <style>
         :root {
             --navy: #0f172a;
@@ -56,6 +59,24 @@
             padding: 2px 10px;
             border-radius: 20px;
             font-size: 0.95rem;
+        }
+
+        .sync-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 12px;
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .sync-status.online {
+            background: #dcfce7;
+            color: #15803d;
         }
 
         .regatta-board {
@@ -317,7 +338,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
             padding-bottom: 10px;
             border-bottom: 1px solid #e2e8f0;
             flex-wrap: wrap;
@@ -329,9 +350,105 @@
             gap: 8px;
         }
 
+        .admin-section-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #0369a1;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        /* --- DODAWANIE ZBIOROWE --- */
+        .bulk-box {
+            background: #f0f9ff;
+            border: 1.5px solid #bae6fd;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+        }
+
+        .bulk-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .bulk-teams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .bulk-team-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .bulk-team-label:hover {
+            border-color: #0284c7;
+            background: #f8fafc;
+        }
+
+        .bulk-team-label input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: #0284c7;
+            cursor: pointer;
+        }
+
+        .bulk-inputs-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .bulk-inputs-row input[type="number"] {
+            width: 130px;
+            padding: 7px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .bulk-inputs-row input[type="text"] {
+            flex: 1;
+            min-width: 220px;
+            padding: 7px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .bulk-inputs-row button {
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.84rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* --- INDYWIDUALNE KARTY --- */
         .admin-controls-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
             gap: 12px;
         }
 
@@ -358,6 +475,20 @@
             display: flex;
             align-items: center;
             gap: 7px;
+        }
+
+        .desc-input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            background: #ffffff;
+        }
+
+        .desc-input.error {
+            border-color: #dc2626;
+            background: #fef2f2;
         }
 
         .quick-btns {
@@ -468,396 +599,4 @@
         .card {
             background: var(--card-bg);
             border-radius: 16px;
-            padding: 22px 24px;
-            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
-            border: 1px solid #e2e8f0;
-        }
-
-        .card h2 {
-            font-size: 1.2rem;
-            margin-bottom: 14px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #f1f5f9;
-            color: var(--navy);
-        }
-
-        .legend-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            font-size: 0.93rem;
-            color: #334155;
-        }
-
-        .color-dot {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            flex-shrink: 0;
-            border: 1.5px solid rgba(15, 23, 42, 0.3);
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
-        }
-
-        .color-dot.small {
-            width: 14px;
-            height: 14px;
-        }
-
-        .rules-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.93rem;
-        }
-
-        .rules-table th, .rules-table td {
-            text-align: left;
-            padding: 10px 8px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .rules-table th {
-            color: var(--text-muted);
-            font-weight: 700;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .rules-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        .pts-badge {
-            display: inline-block;
-            background: #e0f2fe;
-            color: #0369a1;
-            font-weight: 800;
-            padding: 3px 10px;
-            border-radius: 12px;
-            font-size: 0.85rem;
-            white-space: nowrap;
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="container">
-    <header>
-        <h1>Wielkie Regaty Drużyn HAL 2027</h1>
-        <p>Każde ukończone zadanie przybliża Twoją drużynę do zwycięstwa! <span class="goal-pill" id="goal-label">500 pkt</span></p>
-    </header>
-
-    <!-- PANEL SĘDZIEGO (CHRONIONY HASŁEM) -->
-    <section class="admin-panel" id="admin-panel">
-        <div class="admin-header">
-            <strong>⚙️ Panel Sędziego – zmiana punktów</strong>
-            <div class="admin-header-actions">
-                <button class="reset-btn" onclick="resetPoints()">Przywróć wartości z kodu</button>
-                <button class="reset-btn" onclick="lockAdminPanel()">🔒 Zablokuj panel</button>
-            </div>
-        </div>
-        <div class="admin-controls-grid" id="admin-controls"></div>
-    </section>
-
-    <!-- TOR REGATOWY -->
-    <section class="regatta-board">
-        <div class="water-waves"></div>
-
-        <div class="board-top-bar">
-            <div class="track-badges">
-                <span class="badge-start">🚩 START (0 pkt)</span>
-                <span class="badge-finish" id="finish-badge">🏁 META (500 pkt)</span>
-            </div>
-            <button class="admin-toggle-btn" id="admin-btn" onclick="toggleAdminPanel()">🔒 Panel Sędziego</button>
-        </div>
-
-        <div style="padding-top: 16px;">
-            <div class="lanes-wrapper" id="lanes-container">
-                <div class="buoy-line" style="left: 25%;"><span class="buoy-tag" id="buoy-25">125 pkt</span></div>
-                <div class="buoy-line" style="left: 50%;"><span class="buoy-tag" id="buoy-50">250 pkt</span></div>
-                <div class="buoy-line" style="left: 75%;"><span class="buoy-tag" id="buoy-75">375 pkt</span></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- LEGENDA I ZASADY -->
-    <section class="info-grid">
-        <div class="card">
-            <h2>Legenda i Klasyfikacja</h2>
-            <ul class="legend-list" id="legend-container"></ul>
-        </div>
-
-        <div class="card">
-            <h2>📜 Punktowane kategorie</h2>
-            <table class="rules-table">
-                <thead>
-                    <tr>
-                        <th>Kategoria / Aktywność</th>
-                        <th>Punkty</th>
-                    </tr>
-                </thead>
-                <tbody id="rules-tbody"></tbody>
-            </table>
-        </div>
-    </section>
-</div>
-
-<script>
-    // =========================================================================
-    // KONFIGURACJA BAZOWA – TU ZMIENIASZ PUNKTY, HASŁO I KATEGORIE
-    // =========================================================================
-
-    const PUNKTY_DO_METY = 500;
-    const HASLO_SEDZIEGO = "Skier2027ska?"; // <-- Zmień na własne hasło
-
-    const DOMYSLNE_ZESPOLY = [
-        { id: "z1", nazwa: "3 ŁDH-y Kosynierzy", punkty: 0, kolory: ["#FF0000", "#FFFFFF"] },
-        { id: "z2", nazwa: "3 ŁDH-ek Koniczyny", punkty: 0, kolory: ["#008000", "#000000"] },
-        { id: "z3", nazwa: "XV ŁDH", punkty: 0, kolory: ["#228B22"] },
-        { id: "z4", nazwa: "5 ŁDH-ek", punkty: 0, kolory: ["#FFFF00"] },
-        { id: "z5", nazwa: "106 ŁDH", punkty: 0, kolory: ["#FFFF33", "#000000"] },
-        { id: "z6", nazwa: "92 ŁDH-ek", punkty: 0, kolory: ["#660066"] },
-        { id: "z7", nazwa: "17 ŁDH", punkty: 0, kolory: ["#330000", "#336600"] },
-        { id: "z8", nazwa: "16 ŁDH-ek", punkty: 0, kolory: ["#FFFF33", "#000000"] }
-    ];
-
-    // Tu dopisuj lub edytuj punktowane kategorie wyświetlane w legendzie/tabeli:
-    const KATEGORIE_PUNKTOW = [
-        { nazwa: "Ukończenie zadania przedobozowego (w zależności od trudności)", punkty: "+10 pkt - +30 pkt" },
-        { nazwa: "Oddanie wszystkich kart w terminie", punkty: "+20 pkt" },
-        { nazwa: "Zaliczka bezwrotna, Rata I, Rata II wpłacona w terminie (punktacja dla każdej z osobna)", punkty: "+8 pkt" },
-        { nazwa: "Obecność na zwiadzie obozowym", punkty: "+5 pkt" },
-        { nazwa: "obecność na odprawie", punkty: "+2 pkt" },
-        { nazwa: "Drobny bonus / aktywność dodatkowa", punkty: "+1 do +7 pkt" }
-    ];
-
-    // =========================================================================
-    // SILNIK REGAT
-    // =========================================================================
-
-    const STORAGE_KEY = "regaty_zespolow_8_zalog_v2";
-    let zespoly = loadState();
-    let isAdminUnlocked = false;
-
-    function loadState() {
-        try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                const parsed = JSON.parse(saved);
-                if (Array.isArray(parsed)) {
-                    const savedMap = new Map(parsed.map(item => [item.id, item.punkty]));
-                    return DOMYSLNE_ZESPOLY.map(domyslny => ({
-                        ...domyslny,
-                        punkty: typeof savedMap.get(domyslny.id) === "number"
-                            ? savedMap.get(domyslny.id)
-                            : domyslny.punkty
-                    }));
-                }
-            }
-        } catch (e) {}
-        return JSON.parse(JSON.stringify(DOMYSLNE_ZESPOLY));
-    }
-
-    function saveState() {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(zespoly));
-        } catch (e) {}
-    }
-
-    function resetPoints() {
-        if (!confirm("Na pewno przywrócić punkty z kodu?")) return;
-        zespoly = JSON.parse(JSON.stringify(DOMYSLNE_ZESPOLY));
-        saveState();
-        renderAll(false);
-    }
-
-    function changePoints(index, delta) {
-        if (isNaN(delta) || delta === 0) return;
-        zespoly[index].punkty = Math.max(0, zespoly[index].punkty + delta);
-        saveState();
-        renderAll(false);
-    }
-
-    function applyCustomPoints(index, sign) {
-        const input = document.getElementById(`custom-pts-${index}`);
-        const value = parseInt(input.value, 10);
-        if (isNaN(value) || value <= 0) {
-            input.focus();
-            return;
-        }
-        changePoints(index, sign * value);
-    }
-
-    function toggleAdminPanel() {
-        const panel = document.getElementById('admin-panel');
-        if (!isAdminUnlocked) {
-            const wpisane = prompt("Podaj hasło do Panelu Sędziego:");
-            if (wpisane === null) return;
-            if (wpisane !== HASLO_SEDZIEGO) {
-                alert("Nieprawidłowe hasło!");
-                return;
-            }
-            isAdminUnlocked = true;
-            document.getElementById('admin-btn').textContent = "⚙️ Panel Sędziego";
-        }
-        panel.classList.toggle('open');
-    }
-
-    function lockAdminPanel() {
-        isAdminUnlocked = false;
-        document.getElementById('admin-panel').classList.remove('open');
-        document.getElementById('admin-btn').textContent = "🔒 Panel Sędziego";
-    }
-
-    function getColorDotStyle(kolory) {
-        if (kolory.length > 1) {
-            return `background: linear-gradient(135deg, ${kolory[0]} 50%, ${kolory[1]} 50%);`;
-        }
-        return `background-color: ${kolory[0]};`;
-    }
-
-    function createSailboatSVG(kolory) {
-        const c1 = kolory[0];
-        const c2 = kolory[1] || kolory[0];
-        const isSingle = kolory.length === 1;
-
-        return `
-            <svg class="boat-svg" viewBox="0 0 72 58" xmlns="http://www.w3.org/2000/svg">
-                <path d="M34 4 L47 7 L34 10 Z" fill="${c2}" stroke="rgba(15,23,42,0.4)" stroke-width="0.7"/>
-                <line x1="34" y1="4" x2="34" y2="43" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
-                <path d="M36 11 L62 39 L36 39 Z" fill="${c1}" stroke="rgba(15,23,42,0.4)" stroke-width="0.9" stroke-linejoin="round"/>
-                <path d="M36 11 L45 39 L36 39 Z" fill="#000000" opacity="0.08"/>
-                <path d="M32 14 L13 39 L32 39 Z" fill="${c2}" opacity="${isSingle ? '0.88' : '1'}" stroke="rgba(15,23,42,0.4)" stroke-width="0.9" stroke-linejoin="round"/>
-                <path d="M6 42 L66 42 L57 53 L15 53 Z" fill="#0f172a"/>
-                <line x1="10" y1="45.5" x2="62" y2="45.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
-                <circle cx="28" cy="49" r="1.4" fill="#38bdf8"/>
-                <circle cx="36" cy="49" r="1.4" fill="#38bdf8"/>
-                <circle cx="44" cy="49" r="1.4" fill="#38bdf8"/>
-            </svg>
-        `;
-    }
-
-    function getRankIcon(rank) {
-        if (rank === 1) return "🥇";
-        if (rank === 2) return "🥈";
-        if (rank === 3) return "🥉";
-        return `#${rank}`;
-    }
-
-    function renderRules() {
-        const tbody = document.getElementById('rules-tbody');
-        tbody.innerHTML = KATEGORIE_PUNKTOW.map(kat => `
-            <tr>
-                <td>${kat.nazwa}</td>
-                <td><span class="pts-badge">${kat.punkty}</span></td>
-            </tr>
-        `).join('');
-    }
-
-    function renderAll(animateFromZero = true) {
-        document.getElementById('goal-label').textContent = `${PUNKTY_DO_METY} pkt`;
-        document.getElementById('finish-badge').textContent = `🏁 META (${PUNKTY_DO_METY} pkt)`;
-        document.getElementById('buoy-25').textContent = `${Math.round(PUNKTY_DO_METY * 0.25)} pkt`;
-        document.getElementById('buoy-50').textContent = `${Math.round(PUNKTY_DO_METY * 0.50)} pkt`;
-        document.getElementById('buoy-75').textContent = `${Math.round(PUNKTY_DO_METY * 0.75)} pkt`;
-
-        const sortedScores = [...zespoly].map(z => z.punkty).sort((a, b) => b - a);
-        const getRank = (pts) => sortedScores.indexOf(pts) + 1;
-
-        const lanesContainer = document.getElementById('lanes-container');
-        lanesContainer.querySelectorAll('.lane').forEach(el => el.remove());
-
-        const legendContainer = document.getElementById('legend-container');
-        legendContainer.innerHTML = `
-            <li class="legend-item">
-                <span>🚩 <strong>Start → Meta:</strong> Wspólny start (0 pkt), wygrywa pierwsza załoga na mecie (${PUNKTY_DO_METY} pkt).</span>
-            </li>
-        `;
-
-        const adminControls = document.getElementById('admin-controls');
-        adminControls.innerHTML = '';
-
-        zespoly.forEach((zespol, index) => {
-            const procent = Math.min(Math.max((zespol.punkty / PUNKTY_DO_METY) * 100, 0), 100);
-            const czyMeta = zespol.punkty >= PUNKTY_DO_METY;
-            const rank = getRank(zespol.punkty);
-            const delay = (index * 0.28).toFixed(2);
-
-            const lane = document.createElement('div');
-            lane.className = 'lane';
-
-            const targetBoatLeft = `calc(${procent}% - ${procent * 0.88}px)`;
-            const targetWakeWidth = `calc(${procent}% - ${procent * 0.44}px)`;
-
-            lane.innerHTML = `
-                <div class="lane-info">
-                    <span class="rank-badge">${getRankIcon(rank)}</span>
-                    <span class="team-name">${zespol.nazwa}</span>
-                </div>
-                <div class="wake" style="width: ${animateFromZero ? '0%' : targetWakeWidth};"></div>
-                <div class="boat-container" style="left: ${animateFromZero ? '0px' : targetBoatLeft};">
-                    <div class="boat-bobbing" style="animation-delay: ${delay}s;">
-                        <div class="points-tag ${czyMeta ? 'winner' : ''}">
-                            ${czyMeta ? '🏆 META! ' : ''}${zespol.punkty} pkt
-                        </div>
-                        ${createSailboatSVG(zespol.kolory)}
-                    </div>
-                </div>
-            `;
-            lanesContainer.appendChild(lane);
-
-            if (animateFromZero) {
-                setTimeout(() => {
-                    lane.querySelector('.boat-container').style.left = targetBoatLeft;
-                    lane.querySelector('.wake').style.width = targetWakeWidth;
-                }, 80);
-            }
-
-            const legendItem = document.createElement('li');
-            legendItem.className = 'legend-item';
-            legendItem.innerHTML = `
-                <span class="color-dot" style="${getColorDotStyle(zespol.kolory)}"></span>
-                <span><strong>${getRankIcon(rank)} ${zespol.nazwa}</strong> – ${zespol.punkty} / ${PUNKTY_DO_METY} pkt (${Math.round(procent)}%)</span>
-            `;
-            legendContainer.appendChild(legendItem);
-
-            const controlCard = document.createElement('div');
-            controlCard.className = 'team-control-card';
-            controlCard.innerHTML = `
-                <div class="team-control-top">
-                    <span class="team-control-name">
-                        <span class="color-dot small" style="${getColorDotStyle(zespol.kolory)}"></span>
-                        <span>${zespol.nazwa}</span>
-                    </span>
-                    <span>${zespol.punkty} pkt</span>
-                </div>
-                <div class="quick-btns">
-                    <button class="minus" onclick="changePoints(${index}, -1)">-1</button>
-                    <button onclick="changePoints(${index}, 1)">+1</button>
-                    <button onclick="changePoints(${index}, 5)">+5</button>
-                    <button onclick="changePoints(${index}, 10)">+10</button>
-                </div>
-                <div class="custom-pts-row">
-                    <input type="number" id="custom-pts-${index}" min="1" placeholder="Inna liczba (np. 7)">
-                    <button class="btn-add-custom" onclick="applyCustomPoints(${index}, 1)">+ Dodaj</button>
-                    <button class="btn-sub-custom" onclick="applyCustomPoints(${index}, -1)">- Odejmij</button>
-                </div>
-            `;
-            adminControls.appendChild(controlCard);
-        });
-    }
-
-    renderRules();
-    renderAll(true);
-</script>
-
-</body>
-</html>
+            padding:
