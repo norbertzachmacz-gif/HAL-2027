@@ -805,7 +805,7 @@
         .history-entry {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
+            align-items: center;
             gap: 12px;
             padding: 10px 12px;
             border-radius: 10px;
@@ -830,6 +830,13 @@
             color: var(--text-muted);
         }
 
+        .history-entry-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
         .history-pts {
             font-weight: 800;
             font-size: 0.86rem;
@@ -846,6 +853,23 @@
         .history-pts.minus {
             background: #fee2e2;
             color: #b91c1c;
+        }
+
+        .delete-entry-btn {
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            color: #be123c;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+            white-space: nowrap;
+        }
+
+        .delete-entry-btn:hover {
+            background: #ffe4e6;
         }
 
         .history-empty {
@@ -1008,6 +1032,7 @@
     const STORAGE_KEY = "regaty_zespolow_hal_2027_v3";
     let zespoly = JSON.parse(JSON.stringify(DOMYSLNE_ZESPOLY));
     let isAdminUnlocked = false;
+    let activeHistoryTeamIndex = null;
     let firstRender = true;
     let dbRef = null;
 
@@ -1050,6 +1075,9 @@
                     statusEl.classList.add('online');
                     renderAll(firstRender);
                     firstRender = false;
+                    if (activeHistoryTeamIndex !== null) {
+                        renderHistoryModalContent(activeHistoryTeamIndex);
+                    }
                 }, (error) => {
                     console.error("Błąd Firebase:", error);
                     statusEl.textContent = "⚠️ Błąd połączenia z bazą – tryb lokalny";
@@ -1073,6 +1101,9 @@
         } catch (e) {}
         renderAll(firstRender);
         firstRender = false;
+        if (activeHistoryTeamIndex !== null) {
+            renderHistoryModalContent(activeHistoryTeamIndex);
+        }
     }
 
     function saveState() {
@@ -1091,6 +1122,9 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
             } catch (e) {}
             renderAll(false);
+            if (activeHistoryTeamIndex !== null) {
+                renderHistoryModalContent(activeHistoryTeamIndex);
+            }
         }
     }
 
@@ -1220,8 +1254,34 @@
         saveState();
     }
 
+    // --- WYMAZANIE KONKRETNEGO WPISU Z HISTORII ---
+    function deleteHistoryEntry(teamIndex, entryIndex) {
+        if (!isAdminUnlocked) {
+            alert("Zaloguj się do Panelu Sędziego, aby usuwać wpisy z historii.");
+            return;
+        }
+
+        const zespol = zespoly[teamIndex];
+        if (!zespol || !Array.isArray(zespol.historia)) return;
+
+        const entry = zespol.historia[entryIndex];
+        if (!entry) return;
+
+        const delta = typeof entry.delta === "number" ? entry.delta : 0;
+        const signStr = delta >= 0 ? `+${delta}` : `${delta}`;
+
+        if (!confirm(`Wymazać wpis „${entry.opis}” (${signStr} pkt) z historii i skorygować punkty drużyny ${zespol.nazwa}?`)) {
+            return;
+        }
+
+        zespol.historia.splice(entryIndex, 1);
+        zespol.punkty = Math.max(0, zespol.punkty - delta);
+
+        saveState();
+    }
+
     // --- MODAL HISTORII ---
-    function openHistoryModal(index) {
+    function renderHistoryModalContent(index) {
         const zespol = zespoly[index];
         if (!zespol) return;
 
@@ -1237,27 +1297,38 @@
         } else {
             body.innerHTML = `
                 <ul class="history-list">
-                    ${historia.map(entry => {
+                    ${historia.map((entry, entryIdx) => {
                         const isPlus = entry.delta >= 0;
                         const signStr = isPlus ? `+${entry.delta}` : `${entry.delta}`;
+                        const deleteBtnHtml = isAdminUnlocked
+                            ? `<button class="delete-entry-btn" onclick="deleteHistoryEntry(${index}, ${entryIdx})">🗑️ Usuń</button>`
+                            : '';
                         return `
                             <li class="history-entry">
                                 <div class="history-entry-main">
                                     <span class="history-desc">${escapeHtml(entry.opis)}</span>
                                     <span class="history-date">📅 ${escapeHtml(entry.data)}</span>
                                 </div>
-                                <span class="history-pts ${isPlus ? 'plus' : 'minus'}">${signStr} pkt</span>
+                                <div class="history-entry-right">
+                                    <span class="history-pts ${isPlus ? 'plus' : 'minus'}">${signStr} pkt</span>
+                                    ${deleteBtnHtml}
+                                </div>
                             </li>
                         `;
                     }).join('')}
                 </ul>
             `;
         }
+    }
 
+    function openHistoryModal(index) {
+        activeHistoryTeamIndex = index;
+        renderHistoryModalContent(index);
         document.getElementById('history-modal').classList.add('open');
     }
 
     function closeHistoryModal() {
+        activeHistoryTeamIndex = null;
         document.getElementById('history-modal').classList.remove('open');
     }
 
@@ -1282,6 +1353,9 @@
             }
             isAdminUnlocked = true;
             document.getElementById('admin-btn').textContent = "⚙️ Panel Sędziego";
+            if (activeHistoryTeamIndex !== null) {
+                renderHistoryModalContent(activeHistoryTeamIndex);
+            }
         }
         panel.classList.toggle('open');
     }
@@ -1290,6 +1364,9 @@
         isAdminUnlocked = false;
         document.getElementById('admin-panel').classList.remove('open');
         document.getElementById('admin-btn').textContent = "🔒 Panel Sędziego";
+        if (activeHistoryTeamIndex !== null) {
+            renderHistoryModalContent(activeHistoryTeamIndex);
+        }
     }
 
     function getColorDotStyle(kolory) {
