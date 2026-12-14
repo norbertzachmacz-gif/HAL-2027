@@ -359,6 +359,24 @@
             letter-spacing: 0.4px;
         }
 
+        .silent-correction-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .silent-correction-label input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            accent-color: #d97706;
+            cursor: pointer;
+        }
+
         /* --- DODAWANIE ZBIOROWE --- */
         .bulk-box {
             background: #f0f9ff;
@@ -415,6 +433,7 @@
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
+            align-items: center;
         }
 
         .bulk-inputs-row input[type="number"] {
@@ -866,7 +885,11 @@
             <div class="bulk-teams-grid" id="bulk-teams-grid"></div>
             <div class="bulk-inputs-row">
                 <input type="number" id="bulk-pts" min="1" placeholder="Liczba pkt">
-                <input type="text" id="bulk-desc" placeholder="Opis (wymagany), np. Obecność na odprawie">
+                <input type="text" id="bulk-desc" placeholder="Opis (wymagany, chyba że korekta), np. Obecność na odprawie">
+                <label class="silent-correction-label">
+                    <input type="checkbox" id="bulk-silent">
+                    <span>Korekta (nie zapisuj w historii)</span>
+                </label>
                 <button class="btn-add-custom" onclick="applyBulkPoints(1)">+ Dodaj zaznaczonym</button>
                 <button class="btn-sub-custom" onclick="applyBulkPoints(-1)">- Odejmij zaznaczonym</button>
             </div>
@@ -971,11 +994,10 @@
     ];
 
     const KATEGORIE_PUNKTOW = [
-        { nazwa: "Ukończenie zadania przedobozowego (w zależności od trudności)", punkty: "+10 pkt do +30 pkt" },
+        { nazwa: "Ukończenie zadania przedobozowego (w zależności od trudności)", punkty: "+10 pkt - +30 pkt" },
         { nazwa: "Oddanie wszystkich kart w terminie", punkty: "+20 pkt" },
         { nazwa: "Zaliczka bezzwrotna, Rata I, Rata II wpłacona w terminie (punktacja dla każdej z osobna)", punkty: "+8 pkt" },
         { nazwa: "Obecność na zwiadzie obozowym", punkty: "+5 pkt" },
-        { nazwa: "Oddanie dokumentu (kurs PP, KRK itd.) ", punkty: " +2 do +5 pkt" },
         { nazwa: "Obecność na odprawie", punkty: "+2 pkt" },
         { nazwa: "Drobny bonus / aktywność dodatkowa", punkty: "+1 do +7 pkt" }
     ];
@@ -1093,15 +1115,17 @@
         if (isNaN(delta) || delta === 0) return;
 
         const descInput = document.getElementById(`desc-${index}`);
+        const silentCheckbox = document.getElementById(`silent-${index}`);
+        const bezHistorii = silentCheckbox ? silentCheckbox.checked : false;
         const opis = descInput ? descInput.value.trim() : "";
 
-        if (!opis) {
+        if (!bezHistorii && !opis) {
             if (descInput) {
                 descInput.classList.add('error');
                 descInput.focus();
                 setTimeout(() => descInput.classList.remove('error'), 1800);
             }
-            alert("Wpisz krótki opis, za co przyznajesz (lub odejmujesz) punkty!");
+            alert("Wpisz krótki opis lub zaznacz opcję „Korekta (nie zapisuj w historii)”!");
             return;
         }
 
@@ -1110,12 +1134,15 @@
         const actualDelta = newPoints - prevPoints;
 
         zespoly[index].punkty = newPoints;
-        if (!Array.isArray(zespoly[index].historia)) zespoly[index].historia = [];
-        zespoly[index].historia.unshift({
-            data: getCurrentFormattedDate(),
-            delta: actualDelta !== 0 ? actualDelta : delta,
-            opis: opis
-        });
+
+        if (!bezHistorii) {
+            if (!Array.isArray(zespoly[index].historia)) zespoly[index].historia = [];
+            zespoly[index].historia.unshift({
+                data: getCurrentFormattedDate(),
+                delta: actualDelta !== 0 ? actualDelta : delta,
+                opis: opis
+            });
+        }
 
         saveState();
     }
@@ -1147,6 +1174,8 @@
 
         const ptsInput = document.getElementById('bulk-pts');
         const descInput = document.getElementById('bulk-desc');
+        const silentCheckbox = document.getElementById('bulk-silent');
+        const bezHistorii = silentCheckbox ? silentCheckbox.checked : false;
         const value = parseInt(ptsInput.value, 10);
         const opis = descInput.value.trim();
 
@@ -1156,9 +1185,9 @@
             return;
         }
 
-        if (!opis) {
+        if (!bezHistorii && !opis) {
             descInput.focus();
-            alert("Wpisz krótki opis, za co przyznajesz punkty!");
+            alert("Wpisz krótki opis lub zaznacz opcję „Korekta (nie zapisuj w historii)”!");
             return;
         }
 
@@ -1172,16 +1201,20 @@
             const actualDelta = newPoints - prevPoints;
 
             zespoly[idx].punkty = newPoints;
-            if (!Array.isArray(zespoly[idx].historia)) zespoly[idx].historia = [];
-            zespoly[idx].historia.unshift({
-                data: dataTeraz,
-                delta: actualDelta !== 0 ? actualDelta : delta,
-                opis: opis
-            });
+
+            if (!bezHistorii) {
+                if (!Array.isArray(zespoly[idx].historia)) zespoly[idx].historia = [];
+                zespoly[idx].historia.unshift({
+                    data: dataTeraz,
+                    delta: actualDelta !== 0 ? actualDelta : delta,
+                    opis: opis
+                });
+            }
         });
 
         ptsInput.value = '';
         descInput.value = '';
+        if (silentCheckbox) silentCheckbox.checked = false;
         document.querySelectorAll('.bulk-team-checkbox').forEach(cb => cb.checked = false);
 
         saveState();
@@ -1399,7 +1432,11 @@
                     </span>
                     <span>${zespol.punkty} pkt</span>
                 </div>
-                <input type="text" class="desc-input" id="desc-${index}" placeholder="Opis (wymagany), np. Zadanie #1">
+                <input type="text" class="desc-input" id="desc-${index}" placeholder="Opis (wymagany, chyba że korekta)">
+                <label class="silent-correction-label">
+                    <input type="checkbox" id="silent-${index}">
+                    <span>Korekta (nie zapisuj w historii)</span>
+                </label>
                 <div class="quick-btns">
                     <button class="minus" onclick="changePoints(${index}, -1)">-1</button>
                     <button onclick="changePoints(${index}, 1)">+1</button>
