@@ -599,4 +599,825 @@
         .card {
             background: var(--card-bg);
             border-radius: 16px;
-            padding:
+            padding: 22px 24px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f1f5f9;
+            color: var(--navy);
+        }
+
+        .legend-hint {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .legend-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-size: 0.93rem;
+            color: #334155;
+            padding: 6px 8px;
+            border-radius: 10px;
+        }
+
+        .legend-item.clickable {
+            cursor: pointer;
+            transition: background 0.15s, transform 0.15s;
+        }
+
+        .legend-item.clickable:hover {
+            background: #f0f9ff;
+            transform: translateX(3px);
+        }
+
+        .history-pill {
+            margin-left: auto;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #0284c7;
+            background: #e0f2fe;
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .color-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            border: 1.5px solid rgba(15, 23, 42, 0.3);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+        }
+
+        .color-dot.small {
+            width: 14px;
+            height: 14px;
+        }
+
+        .rules-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.93rem;
+        }
+
+        .rules-table th, .rules-table td {
+            text-align: left;
+            padding: 10px 8px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .rules-table th {
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .rules-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .pts-badge {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        /* --- MODAL HISTORII PUNKTÓW --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(3px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 560px;
+            max-height: 82vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+
+        .modal-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-title-wrap h3 {
+            font-size: 1.1rem;
+            color: var(--navy);
+        }
+
+        .modal-close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            line-height: 1;
+            color: #64748b;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        .modal-close-btn:hover {
+            background: #e2e8f0;
+            color: var(--navy);
+        }
+
+        .modal-body {
+            padding: 16px 20px;
+            overflow-y: auto;
+        }
+
+        .history-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .history-entry-main {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .history-desc {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--navy);
+        }
+
+        .history-date {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .history-pts {
+            font-weight: 800;
+            font-size: 0.86rem;
+            padding: 3px 10px;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        .history-pts.plus {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .history-pts.minus {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .history-empty {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 28px 10px;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <header>
+        <h1>Wielkie Regaty Drużyn HAL 2027</h1>
+        <p>Każde ukończone zadanie przybliża Twoją drużynę do zwycięstwa! <span class="goal-pill" id="goal-label">500 pkt</span></p>
+        <div class="sync-status" id="sync-status">💾 Tryb lokalny (brak konfiguracji Firebase)</div>
+    </header>
+
+    <!-- PANEL SĘDZIEGO (CHRONIONY HASŁEM) -->
+    <section class="admin-panel" id="admin-panel">
+        <div class="admin-header">
+            <strong>⚙️ Panel Sędziego – zmiana punktów</strong>
+            <div class="admin-header-actions">
+                <button class="reset-btn" onclick="resetPoints()">Wyzeruj wszystkie punkty</button>
+                <button class="reset-btn" onclick="lockAdminPanel()">🔒 Zablokuj panel</button>
+            </div>
+        </div>
+
+        <!-- DODAWANIE ZBIOROWE -->
+        <div class="bulk-box">
+            <div class="bulk-top-row">
+                <div class="admin-section-title" style="margin-bottom: 0;">👥 Dodawanie zbiorowe (dla wielu drużyn naraz)</div>
+                <button class="reset-btn" onclick="toggleSelectAllBulk()">Zaznacz / Odznacz wszystkie</button>
+            </div>
+            <div class="bulk-teams-grid" id="bulk-teams-grid"></div>
+            <div class="bulk-inputs-row">
+                <input type="number" id="bulk-pts" min="1" placeholder="Liczba pkt">
+                <input type="text" id="bulk-desc" placeholder="Opis (wymagany), np. Obecność na odprawie">
+                <button class="btn-add-custom" onclick="applyBulkPoints(1)">+ Dodaj zaznaczonym</button>
+                <button class="btn-sub-custom" onclick="applyBulkPoints(-1)">- Odejmij zaznaczonym</button>
+            </div>
+        </div>
+
+        <!-- DODAWANIE INDYWIDUALNE -->
+        <div class="admin-section-title">⛵ Dodawanie indywidualne</div>
+        <div class="admin-controls-grid" id="admin-controls"></div>
+    </section>
+
+    <!-- TOR REGATOWY -->
+    <section class="regatta-board">
+        <div class="water-waves"></div>
+
+        <div class="board-top-bar">
+            <div class="track-badges">
+                <span class="badge-start">🚩 START (0 pkt)</span>
+                <span class="badge-finish" id="finish-badge">🏁 META (500 pkt)</span>
+            </div>
+            <button class="admin-toggle-btn" id="admin-btn" onclick="toggleAdminPanel()">🔒 Panel Sędziego</button>
+        </div>
+
+        <div style="padding-top: 16px;">
+            <div class="lanes-wrapper" id="lanes-container">
+                <div class="buoy-line" style="left: 25%;"><span class="buoy-tag" id="buoy-25">125 pkt</span></div>
+                <div class="buoy-line" style="left: 50%;"><span class="buoy-tag" id="buoy-50">250 pkt</span></div>
+                <div class="buoy-line" style="left: 75%;"><span class="buoy-tag" id="buoy-75">375 pkt</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LEGENDA I ZASADY -->
+    <section class="info-grid">
+        <div class="card">
+            <h2>Legenda i Klasyfikacja</h2>
+            <p class="legend-hint">Kliknij dowolną drużynę poniżej, aby zobaczyć jej historię zdobytych punktów.</p>
+            <ul class="legend-list" id="legend-container"></ul>
+        </div>
+
+        <div class="card">
+            <h2>📜 Punktowane kategorie</h2>
+            <table class="rules-table">
+                <thead>
+                    <tr>
+                        <th>Kategoria / Aktywność</th>
+                        <th>Punkty</th>
+                    </tr>
+                </thead>
+                <tbody id="rules-tbody"></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<!-- MODAL HISTORII PUNKTÓW -->
+<div class="modal-overlay" id="history-modal" onclick="closeHistoryModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <div class="modal-title-wrap">
+                <span class="color-dot" id="modal-team-dot"></span>
+                <div>
+                    <h3 id="modal-team-name">Nazwa drużyny</h3>
+                    <small style="color: #64748b; font-weight: 600;" id="modal-team-total">0 pkt</small>
+                </div>
+            </div>
+            <button class="modal-close-btn" onclick="closeHistoryModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modal-history-body"></div>
+    </div>
+</div>
+
+<script>
+    // =========================================================================
+    // 1. KONFIGURACJA FIREBASE
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyDpsYslRJxQ0799PdWhqh47zetvglTWsZs",
+        authDomain: "hal-2027--wielkie-regaty.firebaseapp.com",
+        databaseURL: "https://hal-2027--wielkie-regaty-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "hal-2027--wielkie-regaty",
+        storageBucket: "hal-2027--wielkie-regaty.firebasestorage.app",
+        messagingSenderId: "383980025000",
+        appId: "1:383980025000:web:e09c2d57ae6ea609ac7e9d",
+        measurementId: "G-FCHCKNYSE5"
+    };
+
+    // =========================================================================
+    // 2. KONFIGURACJA REGAT – TU ZMIENIASZ PUNKTY, HASŁO I KATEGORIE
+    // =========================================================================
+    const PUNKTY_DO_METY = 500;
+    const HASLO_SEDZIEGO = "Skier2027ska?";
+
+    const DOMYSLNE_ZESPOLY = [
+        { id: "z1", nazwa: "3 ŁDH-y Kosynierzy", punkty: 0, kolory: ["#FF0000", "#FFFFFF"], historia: [] },
+        { id: "z2", nazwa: "3 ŁDH-ek Koniczyny", punkty: 0, kolory: ["#008000", "#000000"], historia: [] },
+        { id: "z3", nazwa: "XV ŁDH", punkty: 0, kolory: ["#228B22"], historia: [] },
+        { id: "z4", nazwa: "5 ŁDH-ek", punkty: 0, kolory: ["#FFFF00"], historia: [] },
+        { id: "z5", nazwa: "106 ŁDH", punkty: 0, kolory: ["#FFFF33", "#000000"], historia: [] },
+        { id: "z6", nazwa: "92 ŁDH-ek", punkty: 0, kolory: ["#660066"], historia: [] },
+        { id: "z7", nazwa: "17 ŁDH", punkty: 0, kolory: ["#330000", "#336600"], historia: [] },
+        { id: "z8", nazwa: "16 ŁDH-ek", punkty: 0, kolory: ["#FFFF33", "#000000"], historia: [] }
+    ];
+
+    const KATEGORIE_PUNKTOW = [
+        { nazwa: "Ukończenie zadania przedobozowego (w zależności od trudności)", punkty: "+10 pkt - +30 pkt" },
+        { nazwa: "Oddanie wszystkich kart w terminie", punkty: "+20 pkt" },
+        { nazwa: "Zaliczka bezzwrotna, Rata I, Rata II wpłacona w terminie (punktacja dla każdej z osobna)", punkty: "+8 pkt" },
+        { nazwa: "Obecność na zwiadzie obozowym", punkty: "+5 pkt" },
+        { nazwa: "Obecność na odprawie", punkty: "+2 pkt" },
+        { nazwa: "Drobny bonus / aktywność dodatkowa", punkty: "+1 do +7 pkt" }
+    ];
+
+    // =========================================================================
+    // 3. SILNIK REGAT + SYNCHRONIZACJA FIREBASE / LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = "regaty_zespolow_hal_2027_v3";
+    let zespoly = JSON.parse(JSON.stringify(DOMYSLNE_ZESPOLY));
+    let isAdminUnlocked = false;
+    let firstRender = true;
+    let dbRef = null;
+
+    function isFirebaseConfigured() {
+        return FIREBASE_CONFIG.databaseURL && !FIREBASE_CONFIG.databaseURL.includes("WKLEJ_TUTAJ");
+    }
+
+    function mergeSavedData(savedData) {
+        if (!savedData) return JSON.parse(JSON.stringify(DOMYSLNE_ZESPOLY));
+        const savedList = Array.isArray(savedData) ? savedData : Object.values(savedData);
+        const savedMap = new Map(savedList.map(item => [item.id, item]));
+
+        return DOMYSLNE_ZESPOLY.map(domyslny => {
+            const found = savedMap.get(domyslny.id);
+            if (!found) return { ...domyslny, historia: [] };
+            return {
+                ...domyslny,
+                punkty: typeof found.punkty === "number" ? found.punkty : domyslny.punkty,
+                historia: Array.isArray(found.historia) ? found.historia : []
+            };
+        });
+    }
+
+    function initStorage() {
+        const statusEl = document.getElementById('sync-status');
+
+        if (isFirebaseConfigured()) {
+            try {
+                firebase.initializeApp(FIREBASE_CONFIG);
+                dbRef = firebase.database().ref('hal2027_regaty/zespoly');
+
+                dbRef.on('value', (snapshot) => {
+                    const val = snapshot.val();
+                    if (val) {
+                        zespoly = mergeSavedData(val);
+                    } else {
+                        zespoly = JSON.parse(JSON.stringify(DOMYSLNE_ZESPOLY));
+                    }
+                    statusEl.textContent = "🟢 Połączono na żywo (aktualizacja automatyczna)";
+                    statusEl.classList.add('online');
+                    renderAll(firstRender);
+                    firstRender = false;
+                }, (error) => {
+                    console.error("Błąd Firebase:", error);
+                    statusEl.textContent = "⚠️ Błąd połączenia z bazą – tryb lokalny";
+                    loadLocalFallback();
+                });
+            } catch (e) {
+                console.error("Błąd inicjalizacji Firebase:", e);
+                loadLocalFallback();
+            }
+        } else {
+            loadLocalFallback();
+        }
+    }
+
+    function loadLocalFallback() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                zespoly = mergeSavedData(JSON.parse(saved));
+            }
+        } catch (e) {}
+        renderAll(firstRender);
+        firstRender = false;
+    }
+
+    function saveState() {
+        const payload = zespoly.map(z => ({
+            id: z.id,
+            punkty: z.punkty,
+            historia: z.historia || []
+        }));
+
+        if (dbRef) {
+            dbRef.set(payload).catch(err => {
+                alert("Nie udało się zapisać zmian w bazie online: " + err.message);
+            });
+        } else {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {}
+            renderAll(false);
+        }
+    }
+
+    function getCurrentFormattedDate() {
+        const now = new Date();
+        return now.toLocaleString('pl-PL', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+
+    function resetPoints() {
+        if (!confirm("Na pewno wyzerować wszystkie punkty i całą historię dla wszystkich drużyn?")) return;
+        zespoly = JSON.parse(JSON.stringify(DOMYSLNE_ZESPOLY));
+        saveState();
+    }
+
+    function changePoints(index, delta) {
+        if (isNaN(delta) || delta === 0) return;
+
+        const descInput = document.getElementById(`desc-${index}`);
+        const opis = descInput ? descInput.value.trim() : "";
+
+        if (!opis) {
+            if (descInput) {
+                descInput.classList.add('error');
+                descInput.focus();
+                setTimeout(() => descInput.classList.remove('error'), 1800);
+            }
+            alert("Wpisz krótki opis, za co przyznajesz (lub odejmujesz) punkty!");
+            return;
+        }
+
+        const prevPoints = zespoly[index].punkty;
+        const newPoints = Math.max(0, prevPoints + delta);
+        const actualDelta = newPoints - prevPoints;
+
+        zespoly[index].punkty = newPoints;
+        if (!Array.isArray(zespoly[index].historia)) zespoly[index].historia = [];
+        zespoly[index].historia.unshift({
+            data: getCurrentFormattedDate(),
+            delta: actualDelta !== 0 ? actualDelta : delta,
+            opis: opis
+        });
+
+        saveState();
+    }
+
+    function applyCustomPoints(index, sign) {
+        const input = document.getElementById(`custom-pts-${index}`);
+        const value = parseInt(input.value, 10);
+        if (isNaN(value) || value <= 0) {
+            input.focus();
+            alert("Wpisz poprawną liczbę punktów (większą od 0).");
+            return;
+        }
+        changePoints(index, sign * value);
+    }
+
+    // --- DODAWANIE ZBIOROWE ---
+    function toggleSelectAllBulk() {
+        const checkboxes = document.querySelectorAll('.bulk-team-checkbox');
+        const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+        checkboxes.forEach(cb => cb.checked = !allChecked);
+    }
+
+    function applyBulkPoints(sign) {
+        const checkedBoxes = Array.from(document.querySelectorAll('.bulk-team-checkbox:checked'));
+        if (checkedBoxes.length === 0) {
+            alert("Zaznacz przynajmniej jedną drużynę!");
+            return;
+        }
+
+        const ptsInput = document.getElementById('bulk-pts');
+        const descInput = document.getElementById('bulk-desc');
+        const value = parseInt(ptsInput.value, 10);
+        const opis = descInput.value.trim();
+
+        if (isNaN(value) || value <= 0) {
+            ptsInput.focus();
+            alert("Wpisz poprawną liczbę punktów (większą od 0).");
+            return;
+        }
+
+        if (!opis) {
+            descInput.focus();
+            alert("Wpisz krótki opis, za co przyznajesz punkty!");
+            return;
+        }
+
+        const delta = sign * value;
+        const dataTeraz = getCurrentFormattedDate();
+
+        checkedBoxes.forEach(cb => {
+            const idx = parseInt(cb.value, 10);
+            const prevPoints = zespoly[idx].punkty;
+            const newPoints = Math.max(0, prevPoints + delta);
+            const actualDelta = newPoints - prevPoints;
+
+            zespoly[idx].punkty = newPoints;
+            if (!Array.isArray(zespoly[idx].historia)) zespoly[idx].historia = [];
+            zespoly[idx].historia.unshift({
+                data: dataTeraz,
+                delta: actualDelta !== 0 ? actualDelta : delta,
+                opis: opis
+            });
+        });
+
+        ptsInput.value = '';
+        descInput.value = '';
+        document.querySelectorAll('.bulk-team-checkbox').forEach(cb => cb.checked = false);
+
+        saveState();
+    }
+
+    // --- MODAL HISTORII ---
+    function openHistoryModal(index) {
+        const zespol = zespoly[index];
+        if (!zespol) return;
+
+        document.getElementById('modal-team-dot').setAttribute('style', getColorDotStyle(zespol.kolory));
+        document.getElementById('modal-team-name').textContent = zespol.nazwa;
+        document.getElementById('modal-team-total').textContent = `Łącznie: ${zespol.punkty} / ${PUNKTY_DO_METY} pkt`;
+
+        const body = document.getElementById('modal-history-body');
+        const historia = Array.isArray(zespol.historia) ? zespol.historia : [];
+
+        if (historia.length === 0) {
+            body.innerHTML = `<div class="history-empty">Ta drużyna nie ma jeszcze żadnych wpisów w historii punktów.</div>`;
+        } else {
+            body.innerHTML = `
+                <ul class="history-list">
+                    ${historia.map(entry => {
+                        const isPlus = entry.delta >= 0;
+                        const signStr = isPlus ? `+${entry.delta}` : `${entry.delta}`;
+                        return `
+                            <li class="history-entry">
+                                <div class="history-entry-main">
+                                    <span class="history-desc">${escapeHtml(entry.opis)}</span>
+                                    <span class="history-date">📅 ${escapeHtml(entry.data)}</span>
+                                </div>
+                                <span class="history-pts ${isPlus ? 'plus' : 'minus'}">${signStr} pkt</span>
+                            </li>
+                        `;
+                    }).join('')}
+                </ul>
+            `;
+        }
+
+        document.getElementById('history-modal').classList.add('open');
+    }
+
+    function closeHistoryModal() {
+        document.getElementById('history-modal').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeHistoryModal();
+    });
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function toggleAdminPanel() {
+        const panel = document.getElementById('admin-panel');
+        if (!isAdminUnlocked) {
+            const wpisane = prompt("Podaj hasło do Panelu Sędziego:");
+            if (wpisane === null) return;
+            if (wpisane !== HASLO_SEDZIEGO) {
+                alert("Nieprawidłowe hasło!");
+                return;
+            }
+            isAdminUnlocked = true;
+            document.getElementById('admin-btn').textContent = "⚙️ Panel Sędziego";
+        }
+        panel.classList.toggle('open');
+    }
+
+    function lockAdminPanel() {
+        isAdminUnlocked = false;
+        document.getElementById('admin-panel').classList.remove('open');
+        document.getElementById('admin-btn').textContent = "🔒 Panel Sędziego";
+    }
+
+    function getColorDotStyle(kolory) {
+        if (kolory.length > 1) {
+            return `background: linear-gradient(135deg, ${kolory[0]} 50%, ${kolory[1]} 50%);`;
+        }
+        return `background-color: ${kolory[0]};`;
+    }
+
+    function createSailboatSVG(kolory) {
+        const c1 = kolory[0];
+        const c2 = kolory[1] || kolory[0];
+        const isSingle = kolory.length === 1;
+
+        return `
+            <svg class="boat-svg" viewBox="0 0 72 58" xmlns="http://www.w3.org/2000/svg">
+                <path d="M34 4 L47 7 L34 10 Z" fill="${c2}" stroke="rgba(15,23,42,0.4)" stroke-width="0.7"/>
+                <line x1="34" y1="4" x2="34" y2="43" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M36 11 L62 39 L36 39 Z" fill="${c1}" stroke="rgba(15,23,42,0.4)" stroke-width="0.9" stroke-linejoin="round"/>
+                <path d="M36 11 L45 39 L36 39 Z" fill="#000000" opacity="0.08"/>
+                <path d="M32 14 L13 39 L32 39 Z" fill="${c2}" opacity="${isSingle ? '0.88' : '1'}" stroke="rgba(15,23,42,0.4)" stroke-width="0.9" stroke-linejoin="round"/>
+                <path d="M6 42 L66 42 L57 53 L15 53 Z" fill="#0f172a"/>
+                <line x1="10" y1="45.5" x2="62" y2="45.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="28" cy="49" r="1.4" fill="#38bdf8"/>
+                <circle cx="36" cy="49" r="1.4" fill="#38bdf8"/>
+                <circle cx="44" cy="49" r="1.4" fill="#38bdf8"/>
+            </svg>
+        `;
+    }
+
+    function getRankIcon(rank) {
+        if (rank === 1) return "🥇";
+        if (rank === 2) return "🥈";
+        if (rank === 3) return "🥉";
+        return `#${rank}`;
+    }
+
+    function renderRules() {
+        const tbody = document.getElementById('rules-tbody');
+        tbody.innerHTML = KATEGORIE_PUNKTOW.map(kat => `
+            <tr>
+                <td>${kat.nazwa}</td>
+                <td><span class="pts-badge">${kat.punkty}</span></td>
+            </tr>
+        `).join('');
+    }
+
+    function renderBulkCheckboxes() {
+        const grid = document.getElementById('bulk-teams-grid');
+        if (grid.children.length > 0) return;
+        grid.innerHTML = zespoly.map((zespol, index) => `
+            <label class="bulk-team-label">
+                <input type="checkbox" class="bulk-team-checkbox" value="${index}">
+                <span class="color-dot small" style="${getColorDotStyle(zespol.kolory)}"></span>
+                <span>${zespol.nazwa}</span>
+            </label>
+        `).join('');
+    }
+
+    function renderAll(animateFromZero = true) {
+        document.getElementById('goal-label').textContent = `${PUNKTY_DO_METY} pkt`;
+        document.getElementById('finish-badge').textContent = `🏁 META (${PUNKTY_DO_METY} pkt)`;
+        document.getElementById('buoy-25').textContent = `${Math.round(PUNKTY_DO_METY * 0.25)} pkt`;
+        document.getElementById('buoy-50').textContent = `${Math.round(PUNKTY_DO_METY * 0.50)} pkt`;
+        document.getElementById('buoy-75').textContent = `${Math.round(PUNKTY_DO_METY * 0.75)} pkt`;
+
+        const sortedScores = [...zespoly].map(z => z.punkty).sort((a, b) => b - a);
+        const getRank = (pts) => sortedScores.indexOf(pts) + 1;
+
+        const lanesContainer = document.getElementById('lanes-container');
+        lanesContainer.querySelectorAll('.lane').forEach(el => el.remove());
+
+        const legendContainer = document.getElementById('legend-container');
+        legendContainer.innerHTML = `
+            <li class="legend-item">
+                <span>🚩 <strong>Start → Meta:</strong> Wspólny start (0 pkt), wygrywa pierwsza załoga na mecie (${PUNKTY_DO_METY} pkt).</span>
+            </li>
+        `;
+
+        renderBulkCheckboxes();
+
+        const adminControls = document.getElementById('admin-controls');
+        adminControls.innerHTML = '';
+
+        zespoly.forEach((zespol, index) => {
+            const procent = Math.min(Math.max((zespol.punkty / PUNKTY_DO_METY) * 100, 0), 100);
+            const czyMeta = zespol.punkty >= PUNKTY_DO_METY;
+            const rank = getRank(zespol.punkty);
+            const delay = (index * 0.28).toFixed(2);
+            const liczbaWpisow = Array.isArray(zespol.historia) ? zespol.historia.length : 0;
+
+            const lane = document.createElement('div');
+            lane.className = 'lane';
+
+            const targetBoatLeft = `calc(${procent}% - ${procent * 0.88}px)`;
+            const targetWakeWidth = `calc(${procent}% - ${procent * 0.44}px)`;
+
+            lane.innerHTML = `
+                <div class="lane-info">
+                    <span class="rank-badge">${getRankIcon(rank)}</span>
+                    <span class="team-name">${zespol.nazwa}</span>
+                </div>
+                <div class="wake" style="width: ${animateFromZero ? '0%' : targetWakeWidth};"></div>
+                <div class="boat-container" style="left: ${animateFromZero ? '0px' : targetBoatLeft};">
+                    <div class="boat-bobbing" style="animation-delay: ${delay}s;">
+                        <div class="points-tag ${czyMeta ? 'winner' : ''}">
+                            ${czyMeta ? '🏆 META! ' : ''}${zespol.punkty} pkt
+                        </div>
+                        ${createSailboatSVG(zespol.kolory)}
+                    </div>
+                </div>
+            `;
+            lanesContainer.appendChild(lane);
+
+            if (animateFromZero) {
+                setTimeout(() => {
+                    lane.querySelector('.boat-container').style.left = targetBoatLeft;
+                    lane.querySelector('.wake').style.width = targetWakeWidth;
+                }, 80);
+            }
+
+            const legendItem = document.createElement('li');
+            legendItem.className = 'legend-item clickable';
+            legendItem.title = "Kliknij, aby zobaczyć historię punktów";
+            legendItem.onclick = () => openHistoryModal(index);
+            legendItem.innerHTML = `
+                <span class="color-dot" style="${getColorDotStyle(zespol.kolory)}"></span>
+                <span><strong>${getRankIcon(rank)} ${zespol.nazwa}</strong> – ${zespol.punkty} / ${PUNKTY_DO_METY} pkt (${Math.round(procent)}%)</span>
+                <span class="history-pill">📜 Historia (${liczbaWpisow})</span>
+            `;
+            legendContainer.appendChild(legendItem);
+
+            const controlCard = document.createElement('div');
+            controlCard.className = 'team-control-card';
+            controlCard.innerHTML = `
+                <div class="team-control-top">
+                    <span class="team-control-name">
+                        <span class="color-dot small" style="${getColorDotStyle(zespol.kolory)}"></span>
+                        <span>${zespol.nazwa}</span>
+                    </span>
+                    <span>${zespol.punkty} pkt</span>
+                </div>
+                <input type="text" class="desc-input" id="desc-${index}" placeholder="Opis (wymagany), np. Zadanie #1">
+                <div class="quick-btns">
+                    <button class="minus" onclick="changePoints(${index}, -1)">-1</button>
+                    <button onclick="changePoints(${index}, 1)">+1</button>
+                    <button onclick="changePoints(${index}, 5)">+5</button>
+                    <button onclick="changePoints(${index}, 10)">+10</button>
+                </div>
+                <div class="custom-pts-row">
+                    <input type="number" id="custom-pts-${index}" min="1" placeholder="Inna liczba (np. 7)">
+                    <button class="btn-add-custom" onclick="applyCustomPoints(${index}, 1)">+ Dodaj</button>
+                    <button class="btn-sub-custom" onclick="applyCustomPoints(${index}, -1)">- Odejmij</button>
+                </div>
+            `;
+            adminControls.appendChild(controlCard);
+        });
+    }
+
+    renderRules();
+    initStorage();
+</script>
+
+</body>
+</html>
